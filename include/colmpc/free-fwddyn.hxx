@@ -108,11 +108,15 @@ DifferentialActionDataFreeFwdDynamicsTpl<Scalar>::
     }
   }
 
-  for (auto& name_constraints : this->constraints->constraints) {
-    auto w = std::dynamic_pointer_cast<GeometryDataWrapper>(
-        name_constraints.second->residual);
-    if (w) {
-      w->setGeometry(&geometry);
+  // Crocoddyl leaves `constraints` null when the model has no constraint
+  // manager.
+  if (this->constraints) {
+    for (auto& name_constraints : this->constraints->constraints) {
+      auto w = std::dynamic_pointer_cast<GeometryDataWrapper>(
+          name_constraints.second->residual);
+      if (w) {
+        w->setGeometry(&geometry);
+      }
     }
   }
 }
