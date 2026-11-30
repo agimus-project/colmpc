@@ -79,7 +79,14 @@ else()
         include/${PROJECT_NAME}/residual-distance-collision-2.hxx
     )
 
-    add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_HEADERS})
+    set(${PROJECT_NAME}_SOURCES src/state-multibody.cpp src/free-fwddyn.cpp)
+
+    add_library(
+        ${PROJECT_NAME}
+        SHARED
+        ${${PROJECT_NAME}_SOURCES}
+        ${${PROJECT_NAME}_HEADERS}
+    )
     add_library(${PROJECT_NAME}::${PROJECT_NAME} ALIAS ${PROJECT_NAME})
     set_target_properties(${PROJECT_NAME} PROPERTIES LINKER_LANGUAGE CXX)
     target_include_directories(
