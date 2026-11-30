@@ -71,6 +71,12 @@ else()
         include/${PROJECT_NAME}/residual-velocity-avoidance.hxx
         include/${PROJECT_NAME}/activation-distance-quadratic.hpp
         include/${PROJECT_NAME}/quadratic-exp.hpp
+        include/${PROJECT_NAME}/data/geometry-data.hpp
+        include/${PROJECT_NAME}/multibody.hpp
+        include/${PROJECT_NAME}/free-fwddyn.hpp
+        include/${PROJECT_NAME}/free-fwddyn.hxx
+        include/${PROJECT_NAME}/residual-distance-collision-2.hpp
+        include/${PROJECT_NAME}/residual-distance-collision-2.hxx
     )
 
     add_library(${PROJECT_NAME} SHARED ${${PROJECT_NAME}_HEADERS})
