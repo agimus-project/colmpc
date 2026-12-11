@@ -7,6 +7,7 @@ For each of the 3 scenes of examples/scenes.yaml, solve the reaching OCP
 using mim_solvers CSQP (same settings as examples/main_ocp.py), and check the
 resulting trajectories with coal distance queries over all collision pairs.
 """
+
 import sys
 import time
 from pathlib import Path
