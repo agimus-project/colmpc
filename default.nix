@@ -22,6 +22,7 @@ stdenv.mkDerivation {
       ./include
       ./package.xml
       ./python
+      ./src
       ./tests
     ];
   };
