@@ -1,4 +1,8 @@
+#ifndef COLMPC_DATA_GEOMETRY_DATA_HPP_
+#define COLMPC_DATA_GEOMETRY_DATA_HPP_
+
 #include <pinocchio/multibody/geometry.hpp>
+#include <stdexcept>
 
 namespace colmpc {
 
@@ -15,3 +19,5 @@ struct GeometryDataWrapper {
   }
 };
 }  // namespace colmpc
+
+#endif  // COLMPC_DATA_GEOMETRY_DATA_HPP_
