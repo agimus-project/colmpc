@@ -6,7 +6,6 @@ set(${PY_NAME}_SOURCES
     quadratic-exp.cpp
     free-fwddyn.cpp
     state-multibody.cpp
-    free-fwddyn-instantiation.cpp
     residual-distance-collision-2.cpp
 )
 

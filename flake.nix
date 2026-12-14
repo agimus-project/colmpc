@@ -25,6 +25,7 @@
                     ./examples
                     ./include
                     ./python
+                    ./src
                     ./tests
                     ./CMakeLists.txt
                     ./package.xml

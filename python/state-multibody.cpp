@@ -2,8 +2,6 @@
 #include "colmpc/python.hpp"
 
 namespace colmpc {
-template class StateMultibodyTpl<double>;
-
 namespace python {
 
 namespace bp = boost::python;
