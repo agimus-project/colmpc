@@ -1,0 +1,47 @@
+# colmpc (ICRA 2025, "Collision Avoidance in MPC Using Velocity Damper") - replication demo image.
+#
+# Dependencies come from the cmeel/PyPI wheels (the route of upstream docker/pip.sh): crocoddyl 3.2.1,
+# pin 4.1.0, coal, eigenpy, example-robot-data, mim-solvers, Boost from cmeel. Then the local checkout
+# of colmpc is built against them with CMake.
+# Why not upstream docker/base.Dockerfile + colmpc.Dockerfile:
+#  - colmpc HEAD (v0.4.0) needs crocoddyl >= 3 (crocoddyl::ActivationModelBase) and pinocchio >= 3.4
+#    (pinocchio/multibody/coal.hpp), but base.sh still pins crocoddyl 2.1.0 / pinocchio 3.3.0;
+#  - base.sh installs jrl-cmakemodules master, which no longer works with eigenpy 3.9.0 (no eigenpyConfig.cmake);
+#  - the prebuilt ghcr.io/agimus-project/colmpc:base-latest is stale (hpp-fcl, no coal headers).
+#
+# Build (from the repo root):
+#   docker build --progress=plain -f docker/Dockerfile.demo -t osrr/agimus-project__colmpc:demo .
+# Run (headless, CPU only, self-terminating, prints "[demo] RESULT: PASS|FAIL"):
+#   docker run --rm --name osrr_colmpc osrr/agimus-project__colmpc:demo
+# Interactive meshcat example (upstream script, needs a browser on :7000 and ENTER key presses):
+#   docker run --rm -it -p 7000:7000 --name osrr_colmpc osrr/agimus-project__colmpc:demo \
+#       python /opt/colmpc/examples/main_ocp.py --scene 1
+FROM ubuntu:22.04
+ARG MAKE_JOBS=12
+
+RUN apt-get update -y && DEBIAN_FRONTEND=noninteractive apt-get install -qqy --no-install-recommends \
+        build-essential ca-certificates git python3-dev python3-venv \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV VIRTUAL_ENV=/opt/venv PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1
+RUN python3 -m venv /opt/venv \
+    && pip install --no-cache-dir -U pip \
+    && pip install --no-cache-dir "crocoddyl[build]==3.2.1.1" "pin[build]==4.1.0" "mim-solvers[build]==0.3.0" \
+        cmake meshcat numdifftools pytest pyyaml \
+    && pip list 2>/dev/null | grep -iE "^(pin|coal|crocoddyl|eigenpy|mim|example-robot|numpy|cmeel-boost) "
+ENV LD_LIBRARY_PATH=/opt/venv/lib/python3.10/site-packages/cmeel.prefix/lib
+
+COPY . /opt/colmpc
+RUN CMAKE_PREFIX_PATH=$(cmeel cmake) cmake -B /opt/colmpc/build -S /opt/colmpc \
+        -DBUILD_TESTING=ON \
+        -DBUILD_PYTHON_INTERFACE=ON \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=$(cmeel cmake) \
+        -Wno-dev \
+    && cmake --build /opt/colmpc/build -j ${MAKE_JOBS} \
+    && cmake --build /opt/colmpc/build -t install \
+    && python -c "import colmpc, crocoddyl, pinocchio; print('colmpc import OK; crocoddyl', crocoddyl.__version__, 'pinocchio', pinocchio.__version__)"
+
+COPY docker/demo /opt/demo
+WORKDIR /opt/colmpc
+CMD ["/opt/demo/run_demo.sh"]
