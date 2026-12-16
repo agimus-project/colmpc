@@ -118,6 +118,7 @@ class TestVelocityAvoidance(unittest.TestCase):
     def setUpClass(cls):
         # Create random number generator
         cls.rng = np.random.default_rng(2137)
+        pin.seed(2137)  # pin.randomConfiguration: the same configurations every run
 
         # Load robot
         robot_wrapper = PandaWrapper(capsule=False)

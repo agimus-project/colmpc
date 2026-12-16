@@ -23,10 +23,7 @@ def compute_dist(rmodel, gmodel, q, vq, idg1, idg2):
     shape1 = gmodel.geometryObjects[idg1]
     shape2 = gmodel.geometryObjects[idg2]
 
-    req = coal.DistanceRequest()
-    req.gjk_max_iterations = 20000
-    req.abs_err = 0
-    req.gjk_tolerance = 1e-9
+    req = coal.DistanceRequest()  # coal's defaults, as ResidualModelVelocityAvoidance
     res = coal.DistanceResult()
 
     distance = coal.distance(
@@ -70,10 +67,7 @@ def compute_d_dist_dq(rmodel, gmodel, q: np.ndarray, vq, idg1, idg2):
         shape2.parentFrame,
         pin.LOCAL_WORLD_ALIGNED,
     )
-    req = coal.DistanceRequest()
-    req.gjk_max_iterations = 20000
-    req.abs_err = 0
-    req.gjk_tolerance = 1e-9
+    req = coal.DistanceRequest()  # coal's defaults, as ResidualModelVelocityAvoidance
     res = coal.DistanceResult()
     # Computing the distance
     distance = coal.distance(
@@ -138,10 +132,7 @@ def compute_Ldot(rmodel, gmodel, q, vq, idg1, idg2):
     nu2 = pin.getFrameVelocity(rmodel, rdata, idf2, pin.LOCAL_WORLD_ALIGNED).copy()
     v2, w2 = nu2.linear, nu2.angular
 
-    req = coal.DistanceRequest()
-    req.gjk_max_iterations = 20000
-    req.abs_err = 0
-    req.gjk_tolerance = 1e-9
+    req = coal.DistanceRequest()  # coal's defaults, as ResidualModelVelocityAvoidance
     res = coal.DistanceResult()
     _ = coal.distance(
         elips1,
@@ -189,10 +180,7 @@ def compute_ddot(rmodel, gmodel, q, vq, idg1, idg2):
     nu2 = pin.getFrameVelocity(rmodel, rdata, idf2, pin.LOCAL_WORLD_ALIGNED).copy()
     v2, w2 = nu2.linear, nu2.angular
 
-    req = coal.DistanceRequest()
-    req.gjk_max_iterations = 20000
-    req.abs_err = 0
-    req.gjk_tolerance = 1e-9
+    req = coal.DistanceRequest()  # coal's defaults, as ResidualModelVelocityAvoidance
     res = coal.DistanceResult()
     distance = coal.distance(
         elips1,
@@ -250,10 +238,7 @@ def compute_d_d_dot_dq_dq_dot(rmodel, gmodel, q, vq, idg1, idg2):
     nu2 = pin.getFrameVelocity(rmodel, rdata, idf2, pin.LOCAL_WORLD_ALIGNED).copy()
     v2, w2 = nu2.linear, nu2.angular
 
-    req = coal.DistanceRequest()
-    req.gjk_max_iterations = 20000
-    req.abs_err = 0
-    req.gjk_tolerance = 1e-9
+    req = coal.DistanceRequest()  # coal's defaults, as ResidualModelVelocityAvoidance
     res = coal.DistanceResult()
     distance = coal.distance(
         elips1,
