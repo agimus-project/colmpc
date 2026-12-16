@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-16
+
 ### Changed
 
 - Docker removed (`docker/` and its workflow; `ghcr.io/agimus-project/colmpc:base-*` is no longer published): the source build no longer worked (pinocchio 3.3 and crocoddyl 2.1 are too old, and jrl-cmakemodules master breaks eigenpy 3.9.0). Nix is the tested route; the README documents it, the dependencies and the source build ([#218](https://github.com/agimus-project/colmpc/pull/218)).
@@ -99,7 +101,8 @@ First release.
 - `ResidualDistanceCollision`: the distance between two objects of a pinocchio geometry model, computed by hpp-fcl, as a crocoddyl residual, with its Python bindings.
 - Examples: an MPC that reaches targets around obstacles, the scenes and their analysis.
 
-[Unreleased]: https://github.com/agimus-project/colmpc/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/agimus-project/colmpc/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/agimus-project/colmpc/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/agimus-project/colmpc/compare/v0.4.0...v1.0.0
 [0.4.0]: https://github.com/agimus-project/colmpc/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/agimus-project/colmpc/compare/v0.2.0...v0.3.0
