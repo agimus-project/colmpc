@@ -194,7 +194,7 @@ if __name__ == "__main__":
     robot_wrapper = PandaWrapper(capsule=True)
     rmodel, cmodel, vmodel = robot_wrapper()
 
-    path = "scenes.yaml"
-    scene = 0
+    path = Path(__file__).parent / "scenes.yaml"
+    scene = 1
     pp = ParamParser(path, scene)
     cmodel = pp.add_collisions(rmodel, cmodel)

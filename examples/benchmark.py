@@ -33,8 +33,8 @@ parser.add_argument(
     "--scene",
     "-s",
     type=scene_type,
-    required=True,
-    help="Scene number (must be 1, 2, or 3).",
+    default=1,
+    help="Scene number (must be 1, 2, or 3, default 1).",
 )
 
 parser.add_argument(
