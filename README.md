@@ -11,41 +11,82 @@ An in-depth comparison is [here](https://gepettoweb.laas.fr/articles/haffemayer2
 
 ## Dependencies
 
-### For OCP & MPC scripts:
+- [Coal](https://github.com/coal-library/coal) >= 3 for collision computations.
+- [Pinocchio](https://github.com/stack-of-tasks/pinocchio) >= 4, built with `BUILD_WITH_COLLISION_SUPPORT=ON`, fast rigid body dynamics.
+- [Crocoddyl](https://github.com/loco-3d/crocoddyl) >= 3, framework for the solver.
+- [eigenpy](https://github.com/stack-of-tasks/eigenpy) >= 3 for the Python bindings.
+- For the examples: [MiM Solvers](https://github.com/machines-in-motion/mim_solvers) (SQP and constrained SQP solvers) and [Meshcat](https://github.com/meshcat-dev/meshcat-python) for visualization.
 
-- [Coal](https://github.com/coal-library/coal)  (tag: v3.0.0) for collision computations.
-- [Pinocchio](https://github.com/stack-of-tasks/pinocchio) (tag: v3.3.0) fast rigid body dynamics.
-- [Crocoddyl](https://github.com/loco-3d/crocoddyl) (tag: v2.1.0) framework for the solver.
-
-### For visualization:
-- [Meshcat](https://github.com/meshcat-dev/meshcat-python).
-
-### For the examples:
-
-- [MiM Solvers](https://github.com/machines-in-motion/mim_solvers) (tag: v0.0.5) solver for the SQP and Constrained-SQP solver, and [Mim Robot](https://github.com/machines-in-motion/mim_robots/tree/main).
+The versions tested by the CI are pinned in [flake.lock](flake.lock) (Nix).
 
 ## Installation
-### From source
-Coal & Pinocchio must be built from sources. Build pinocchio with the flag : WITH_COLLISION_SUPPORT=ON.
-> [!NOTE]
-> Don't forget to switch to the right commits!
 
-### Using Docker
+### Nix (tested by the CI)
 
-You can run examples with docker with following command:
-``` bash
-docker container run -it --rm -p 7000:7000 ghcr.io/agimus-project/colmpc:v0.2.0 python colmpc/examples/main_ocp.py --scene 1
+Install [Nix](https://nixos.org/download/) with flakes enabled, then from a clone of this repository:
+
+```bash
+nix build    # colmpc and its Python bindings
+nix develop  # a shell with the dependencies, to build with CMake
+nix run . -- examples/paper_scenes.py  # a Python with colmpc and the examples' dependencies
 ```
 
+Every example runs this way: `nix run . -- examples/<example>.py [args]`. They all run as unit tests too (up to their viewer or GUI, with `COLMPC_NO_VIEWER=1`), so the CI checks them on every pull request.
 
-### Possible issue
-- If you have a problem with ```FakeCollisionGeometry```, it is likely that the linking of Pinocchio with Coal wasn't done properly. Verify that you have the right commits & the right compilation flags.
-- The main branch of Coal doesn't compute well the closest points and thus, this repo needs to be built upon the devel branch. If it built but doesn't avoid collision, make sure that you didn't built the main branch.
+The binaries come from the [gepetto cachix](https://gepetto.cachix.org) cache, so nothing heavy is compiled locally.
 
-### For the OCP part:
+### From source
 
-To see the different scenarios with collision avoidance simply run in the main directory ```python examples/main_ocp.py -s i```, where i is the index of the scenario, going from 1 to 3.
+Install the dependencies above (from your package manager, the PyPI wheels, or their sources in the order coal, pinocchio, crocoddyl, mim_solvers), then:
 
+```bash
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=<prefix>
+cmake --build build
+cmake --build build -t install
+```
+
+There is no tested script for a full build from source: Nix is the tested route.
+
+## Reproducing the paper
+
+[examples/paper_scenes.py](examples/paper_scenes.py) solves the reaching OCP of the 3 scenes of [examples/scenes.yaml](examples/scenes.yaml) with mim_solvers CSQP, three times each: without collision constraints, with the distance constraint (`ResidualDistanceCollision`, UR 2024) and with the velocity damper (`ResidualModelVelocityAvoidance`, ICRA 2025). It checks every trajectory with coal distance queries over all the collision pairs, and exits non-zero if a constrained trajectory is in collision. It runs as a unit test, so the CI checks it on every pull request.
+
+```bash
+git clone https://github.com/agimus-project/colmpc && cd colmpc
+nix run . -- examples/paper_scenes.py
+```
+
+Expected output (the times depend on the machine):
+
+```
+scene 1 none      iters= 39 time=    38.3 ms  min_dist=  -0.66 cm  final_ee_err= 11.86 cm  COLLISION
+scene 1 distance  iters= 42 time=   352.7 ms  min_dist=  +0.00 cm  final_ee_err= 11.86 cm  collision-free
+scene 1 velocity  iters= 45 time=   380.0 ms  min_dist=  +8.57 cm  final_ee_err= 11.84 cm  collision-free
+scene 2 none      iters=  5 time=     5.2 ms  min_dist=  -8.28 cm  final_ee_err=  0.31 cm  COLLISION
+scene 2 distance  iters=  8 time=    55.1 ms  min_dist=  +0.11 cm  final_ee_err=  0.31 cm  collision-free
+scene 2 velocity  iters= 14 time=    79.9 ms  min_dist=  +5.98 cm  final_ee_err=  0.31 cm  collision-free
+scene 3 none      iters= 26 time=    12.6 ms  min_dist=  +2.73 cm  final_ee_err=  2.13 cm  collision-free
+scene 3 distance  iters= 26 time=    15.5 ms  min_dist=  +2.73 cm  final_ee_err=  2.13 cm  collision-free
+scene 3 velocity  iters= 20 time=    16.4 ms  min_dist=  +2.73 cm  final_ee_err=  2.61 cm  collision-free
+```
+
+Without constraints the arm goes through the obstacle in scenes 1 and 2. The distance constraint keeps the gripper on the obstacle surface (0.00 cm in scene 1), while the velocity damper keeps a safety margin (8.6 cm and 6.0 cm), the behaviour the paper describes.
+
+[examples/benchmark.py](examples/benchmark.py) times 10 warm-started re-solves while the target moves (columns: step, ms, iterations). After the first steps, the velocity damper re-solves in 0 or 1 iteration (3 to 5 ms), against 27 to 50 iterations (95 to 400 ms) with the distance constraint:
+
+```bash
+nix run . -- examples/benchmark.py --scene 1 --velocity
+nix run . -- examples/benchmark.py --scene 1
+```
+
+[examples/main_ocp.py](examples/main_ocp.py) shows a scene in the meshcat viewer (open the printed URL in a browser, press ENTER to step):
+
+```bash
+nix run . -- examples/main_ocp.py --scene 1
+nix run . -- examples/main_ocp_interactive.py --scene 1  # with a Tk window to edit the obstacle
+```
+
+These scenes reproduce the paper's OCP comparison; the MPC and real-robot (Panda) experiments are not part of this repository's tests.
 
 As the code is still in developpement, the code is constantly moving and sometimes, examples do not work. Hence, do not hesitate to contact me at [ahaffemaye@laas.fr](mailto:ahaffemaye@laas.fr).
 

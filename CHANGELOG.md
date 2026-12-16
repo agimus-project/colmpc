@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Docker removed (`docker/` and its workflow; `ghcr.io/agimus-project/colmpc:base-*` is no longer published): the source build no longer worked (pinocchio 3.3 and crocoddyl 2.1 are too old, and jrl-cmakemodules master breaks eigenpy 3.9.0). Nix is the tested route; the README documents it, the dependencies and the source build ([#218](https://github.com/agimus-project/colmpc/pull/218)).
+
+### Added
+
+- `examples/paper_scenes.py` reproduces the paper's scenes (no constraint, distance, velocity damper) and checks the trajectories with coal; it runs as a unit test. Every example now runs as a unit test, up to its viewer or GUI (`COLMPC_NO_VIEWER=1`); `--scene` defaults to 1, and `param_parsers.py` and `scene_vizualisation.py` find `scenes.yaml` from any directory, and `PandaWrapper(capsule=True)` works with pinocchio 4. The `nix run` Python has meshcat, mim-solvers, pyyaml and tkinter, so every example runs with `nix run . -- examples/<example>.py` ([#218](https://github.com/agimus-project/colmpc/pull/218)).
+
 ## [1.0.0] - 2026-12-16
 
 ### Changed
