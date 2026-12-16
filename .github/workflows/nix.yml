@@ -10,19 +10,25 @@ on:
       - devel
       - master
       - main
+permissions:
+  contents: read
+  id-token: write # Required for OIDC
+  actions: read # optional: detect evicted cache entries upfront
 jobs:
   nix:
     runs-on: "${{ matrix.os }}-latest"
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu]
+        os:
+          - ubuntu
     steps:
       - uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v32
-      - uses: cachix/cachix-action@v17
+      - uses: NixOS/nix-installer-action@v1
+      - uses: Mic92/hestia@v3
+      - uses: Mic92/niks3-action@v1
         with:
-          name: gepetto
-          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+          server-url: https://nix.laas.fr
       - run: nix flake check -L
       - run: nix build -L
   check:
