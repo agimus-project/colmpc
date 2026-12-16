@@ -5,6 +5,8 @@
 # All rights reserved.
 
 import argparse
+import os
+import sys
 from pathlib import Path
 
 import create_ocp
@@ -33,8 +35,8 @@ parser.add_argument(
     "--scene",
     "-s",
     type=scene_type,
-    required=True,
-    help="Scene number (must be 1, 2, or 3).",
+    default=1,
+    help="Scene number (must be 1, 2, or 3, default 1).",
 )
 
 parser.add_argument(
@@ -71,8 +73,6 @@ rdata = rmodel.createData()
 goal_frame_id = rmodel.addFrame(
     pin.Frame("goal", 0, 0, pp.get_target_pose(), pin.FrameType.OP_FRAME)
 )
-vis = create_viewer(rmodel, cmodel, cmodel)
-vis.displayFrames(True, [rmodel.getFrameId("panda2_hand_tcp"), goal_frame_id])
 # add_sphere_to_viewer(
 # vis, "goal", 5e-2, pp.get_target_pose().translation, color=0x006400
 # )
@@ -84,6 +84,12 @@ else:
     ocp, objects = create_ocp.create_ocp_distance_2(
         rmodel, cmodel, args.distance_in_cost, pp
     )
+
+if "COLMPC_NO_VIEWER" in os.environ:  # the unit tests stop before the viewer
+    sys.exit()
+
+vis = create_viewer(rmodel, cmodel, cmodel)
+vis.displayFrames(True, [rmodel.getFrameId("panda2_hand_tcp"), goal_frame_id])
 
 simulation.simulation_loop(
     ocp,

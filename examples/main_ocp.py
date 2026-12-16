@@ -5,6 +5,8 @@
 # All rights reserved.
 
 import argparse
+import os
+import sys
 from pathlib import Path
 
 import create_ocp
@@ -33,8 +35,8 @@ parser.add_argument(
     "--scene",
     "-s",
     type=scene_type,
-    required=True,
-    help="Scene number (must be 1, 2, or 3).",
+    default=1,
+    help="Scene number (must be 1, 2, or 3, default 1).",
 )
 
 # Add argument to add distance residual in cost
@@ -61,12 +63,6 @@ cmodel = pp.add_collisions(rmodel, cmodel)
 cdata = cmodel.createData()
 rdata = rmodel.createData()
 
-# Generating the meshcat visualizer
-vis = create_viewer(rmodel, cmodel, cmodel)
-add_sphere_to_viewer(
-    vis, "goal", 5e-2, pp.get_target_pose().translation, color=0x006400
-)
-
 # OCP with distance constraints
 OCP_dist, _ = create_ocp.create_ocp_distance(rmodel, cmodel, args.distance_in_cost, pp)
 XS_init = [pp.get_X0()] * (pp.get_T() + 1)
@@ -81,6 +77,14 @@ ocp_vel.solve(XS_init, US_init, 100)
 
 
 print("OCP with velocity constraints solved")
+if "COLMPC_NO_VIEWER" in os.environ:  # the unit tests stop before the viewer
+    sys.exit()
+
+# Generating the meshcat visualizer
+vis = create_viewer(rmodel, cmodel, cmodel)
+add_sphere_to_viewer(
+    vis, "goal", 5e-2, pp.get_target_pose().translation, color=0x006400
+)
 for i, xs in enumerate(ocp_vel.xs):
     q = np.array(xs[:7].tolist())
     pin.framesForwardKinematics(rmodel, rdata, q)

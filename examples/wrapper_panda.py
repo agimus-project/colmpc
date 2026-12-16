@@ -135,10 +135,10 @@ class PandaWrapper:
                 geometry = geom_object.geometry
                 geom = pin.GeometryObject(
                     name,
-                    parentFrame,
                     parentJoint,
-                    coal.Capsule(geometry.radius, geometry.halfLength),
+                    parentFrame,
                     placement,
+                    coal.Capsule(geometry.radius, geometry.halfLength),
                 )
                 geom.meshColor = RED
                 self._cmodel_reduced.addGeometryObject(geom)
