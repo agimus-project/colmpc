@@ -9,6 +9,13 @@ if(BUILD_PYTHON_INTERFACE)
         set(TEST_NAME "${PROJECT_NAME}-test-py-${TEST}")
         add_python_unit_test(${TEST_NAME} "tests/${TEST}.py" "python")
     endforeach(TEST ${${PROJECT_NAME}_PYTHON_TESTS})
+
+    # the paper's scenes: fails if a constrained trajectory is in collision
+    add_python_unit_test(
+        "${PROJECT_NAME}-example-paper-scenes"
+        "examples/paper_scenes.py"
+        "python"
+    )
 endif()
 
 if(NOT BUILD_STANDALONE_PYTHON_INTERFACE)
