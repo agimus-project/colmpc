@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-16
+
 ### Changed
 
 - **Breaking**: require pinocchio 4: the headers use `pinocchio/multibody/coal.hpp` and `toCoalTransform3s` ([#176](https://github.com/agimus-project/colmpc/pull/176), [#177](https://github.com/agimus-project/colmpc/pull/177)).
@@ -89,7 +91,8 @@ First release.
 - `ResidualDistanceCollision`: the distance between two objects of a pinocchio geometry model, computed by hpp-fcl, as a crocoddyl residual, with its Python bindings.
 - Examples: an MPC that reaches targets around obstacles, the scenes and their analysis.
 
-[Unreleased]: https://github.com/agimus-project/colmpc/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/agimus-project/colmpc/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/agimus-project/colmpc/compare/v0.4.0...v1.0.0
 [0.4.0]: https://github.com/agimus-project/colmpc/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/agimus-project/colmpc/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/agimus-project/colmpc/compare/v0.1.0...v0.2.0

@@ -1,30 +1,31 @@
 cff-version: 1.2.0
-title: 'Model predictive control under hard collision avoidance constraints for a robotic arm'
+title: 'Model predictive control under hard collision avoidance constraints for a
+  robotic arm'
 message: 'If you use this software, please cite it using the metadata from this file.'
 type: conference-paper
 authors:
-  - given-names: Arthur
-    family-names: Haffemayer
-    email: ahaffemaye@laas.fr
-  - given-names: Armand
-    family-names: Jordana
-  - given-names: Médéric
-    family-names: Fourmy
-  - given-names: Krzysztof
-    family-names: Wojciechowski
-  - given-names: Guilhem
-    family-names: Saurel
-  - given-names: Vladimír
-    family-names: Petrík
-  - given-names: Florent Lamiraux
-    family-names: Lamiraux
-  - given-names: Nicolas
-    family-names: Mansard
+- given-names: Arthur
+  family-names: Haffemayer
+  email: ahaffemaye@laas.fr
+- given-names: Armand
+  family-names: Jordana
+- given-names: Médéric
+  family-names: Fourmy
+- given-names: Krzysztof
+  family-names: Wojciechowski
+- given-names: Guilhem
+  family-names: Saurel
+- given-names: Vladimír
+  family-names: Petrík
+- given-names: Florent Lamiraux
+  family-names: Lamiraux
+- given-names: Nicolas
+  family-names: Mansard
 identifiers:
-  - type: url
-    value: 'https://dumas.ccsd.cnrs.fr/AGIMUS/hal-04425002v2'
-  - type: repository-code
-    value: 'https://github.com/agimus-project/colmpc'
+- type: url
+  value: 'https://dumas.ccsd.cnrs.fr/AGIMUS/hal-04425002v2'
+- type: repository-code
+  value: 'https://github.com/agimus-project/colmpc'
 url: 'https://gepettoweb.laas.fr/articles/haffemayer2024.html'
 abstract: >
   We design a method to control the motion of a manipulator
@@ -43,5 +44,5 @@ abstract: >
   demonstrate the efficiency of our approach by performing
   dynamic tasks in an obstacle field while reacting to
   non-modeled perturbations.
-version: 0.4.0
+version: 1.0.0
 license: BSD-2-Clause
