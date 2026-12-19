@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `test_velocity_avoidance` no longer fails about one run in fifty: its Python reference uses coal's default distance request, as `ResidualModelVelocityAvoidance` does (with a 1e-9 GJK tolerance it differed by up to 0.013 when the ellipsoids nearly touch), and pinocchio's random configurations are seeded ([#221](https://github.com/agimus-project/colmpc/pull/221)).
+
 ## [1.1.0] - 2026-12-16
 
 ### Changed
